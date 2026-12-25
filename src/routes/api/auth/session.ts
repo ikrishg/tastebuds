@@ -38,7 +38,12 @@ export async function POST(event: APIEvent) {
   try {
     const response = await fetch(getSessionUrl);
     const data = await response.json();
-    return json(data, response.ok ? 200 : response.status);
+    if (!data?.error && data?.session?.name) {
+      // Tastebuds only makes public, unsigned Last.fm calls, so it needs the name and nothing else.
+      // The session key never expires: keep it out of the browser.
+      return json({ name: data.session.name });
+    }
+    return json(data, response.ok ? 502 : response.status);
   } catch {
     return json({ error: "Failed to reach Last.fm" }, 502);
   }

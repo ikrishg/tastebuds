@@ -4,7 +4,7 @@ import { ShareCard } from "~/components/ShareCard";
 import { createSignal, For, onCleanup, onMount, Show } from "solid-js";
 import { requestVibe } from "~/lib/ai";
 import { fetchAllMusicData, type LastFmArtist, type LastFmTrack } from "~/lib/api";
-import { formatTime, handleAuthError, isAuthError } from "~/lib/utils";
+import { formatTime, handleAuthError, isAuthError, logOut } from "~/lib/utils";
 import { DEFAULT_RANGE, isRangeId, RANGES, rangeLabel, type RangeId } from "~/lib/ranges";
 import {
   COOLDOWN_MS,
@@ -262,7 +262,7 @@ export default function App() {
 
           <div class="music-analysis">
             <div class="vibe-section">
-              <h2>🎵 Your Vibe ({rangeLabel(range())})</h2>
+              <h2>🎵 Your Vibe</h2>
               <Show
                 when={!vibeError()}
                 fallback={<p class="music-vibe-text vibe-error">Couldn't generate your vibe: {vibeError()}</p>}
@@ -273,7 +273,7 @@ export default function App() {
 
             <div class="music-lists">
               <div class="top-songs-section">
-                <h2>🔥 Top Songs ({rangeLabel(range())})</h2>
+                <h2>🔥 Top Songs</h2>
                 <ol class="music-list">
                   <For each={topSongs().slice(0, 5)}>
                     {(song) => (
@@ -288,7 +288,7 @@ export default function App() {
               </div>
 
               <div class="top-artists-section">
-                <h2>🎤 Top Artists ({rangeLabel(range())})</h2>
+                <h2>🎤 Top Artists</h2>
                 <ol class="music-list">
                   <For each={topArtists().slice(0, 5)}>
                     {(artist) => (
@@ -343,6 +343,13 @@ export default function App() {
               </ol>
             </section>
           </Show>
+
+          <p class="fine-print signed-in">
+            Signed in as {localStorage.getItem("username")}.{" "}
+            <button class="link-button" onClick={logOut}>
+              Log out and clear saved vibes
+            </button>
+          </p>
         </Window>
       </Show>
     </>

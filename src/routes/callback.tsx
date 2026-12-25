@@ -1,5 +1,6 @@
 import { Window } from "~/components/Window";
 import { createSignal, onMount, Show } from "solid-js";
+import { clearAllForUser } from "~/lib/storage";
 
 export default function Callback() {
   const [loading, setLoading] = createSignal(true);
@@ -49,7 +50,6 @@ export default function Callback() {
           if (isReauthError(errorCode)) {
             setError("Authentication expired. Please login again.");
             setNeedsReauth(true);
-            localStorage.removeItem("sessionKey");
             setTimeout(() => {
               location.href = "/";
             }, 3000);
@@ -65,17 +65,16 @@ export default function Callback() {
           return;
         }
 
-        if (data.session && data.session.key) {
+        if (data.name) {
           setLoading(false);
 
-          localStorage.setItem("sessionKey", data.session.key);
+          localStorage.removeItem("sessionKey"); // saved by older versions, never used
+          // A different person on this browser must not see the last one's vibes.
+          if (localStorage.getItem("username") !== data.name) clearAllForUser();
+          localStorage.setItem("username", data.name);
+          setUserName(data.name);
 
-          if (data.session.name) {
-            localStorage.setItem("username", data.session.name);
-            setUserName(data.session.name);
-          }
-
-          location.href = "/app";
+          location.replace("/app"); // so Back doesn't return to a used login token
         } else {
           setError("Unexpected response format from Last.fm");
           setDebugInfo({
@@ -134,8 +133,7 @@ export default function Callback() {
       <Show when={!loading() && !error()}>
         <Window>
           <div class="success-container">
-            <h1>✅ Welcome {userName() || ""}!</h1>
-            <p>Welcome back!</p>
+            <h1>Welcome, {userName()}!</h1>
             <p class="redirect-notice">Redirecting to your dashboard...</p>
           </div>
         </Window>

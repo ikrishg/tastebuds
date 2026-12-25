@@ -1,7 +1,10 @@
 :root {
-  width: 100vw;
+  --ink: #2c3e50;
+  --ink-soft: #4a5b6b;
+  --line: #b9c4cf;
+  --blue: #2e5bb5;
   margin: 0;
-  padding: 1rem;
+  background: #07686b; /* shows while the wallpaper loads */
 }
 
 :root::before {
@@ -17,19 +20,21 @@
 }
 
 body {
-  padding: 0;
+  box-sizing: border-box;
+  padding: 1rem;
   margin: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   min-height: 100vh;
+  min-height: 100dvh;
   font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
 }
 
 .window {
   position: relative;
   width: 100%;
-  max-width: min(90vw, 500px);
+  max-width: 560px;
   height: auto;
   padding: 0;
   display: flex;
@@ -40,7 +45,6 @@ body {
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3), 0 2px 8px rgba(0, 0, 0, 0.15),
     inset 0 1px 0 rgba(255, 255, 255, 0.8);
   overflow: hidden;
-  user-select: none;
 }
 
 .window-titlebar {
@@ -62,6 +66,7 @@ body {
   position: relative;
   border-radius: 8px 8px 0 0;
   cursor: move;
+  user-select: none;
 }
 
 .window-titlebar::before {
@@ -133,45 +138,9 @@ body {
   font-weight: bold;
   text-align: center;
   line-height: 22px;
-  cursor: pointer;
   border-radius: 4px;
-  padding: 0;
+  box-sizing: border-box;
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
-  transition: all 0.2s ease;
-}
-
-.window-control:hover {
-  background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.6) 0%,
-    rgba(255, 255, 255, 0.4) 50%,
-    rgba(135, 206, 250, 0.3) 100%
-  );
-  border-color: rgba(255, 255, 255, 0.6);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2),
-    inset 0 1px 0 rgba(255, 255, 255, 0.8);
-  transform: translateY(-1px);
-}
-
-.window-control:active {
-  background: linear-gradient(
-    135deg,
-    rgba(0, 0, 0, 0.2) 0%,
-    rgba(255, 255, 255, 0.1) 50%,
-    rgba(255, 255, 255, 0.15) 100%
-  );
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.2);
-  transform: translateY(0);
-}
-
-.window-control.close:hover {
-  background: linear-gradient(
-    135deg,
-    rgba(231, 76, 60, 0.9) 0%,
-    rgba(192, 57, 43, 0.9) 50%,
-    rgba(169, 50, 38, 0.95) 100%
-  );
-  border-color: rgba(255, 255, 255, 0.6);
 }
 
 .window-content {
@@ -238,9 +207,12 @@ body {
   border: 1px solid #2e5bb5;
   color: white;
   font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 500;
-  padding: 12px 20px;
+  text-align: center;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 11px 20px;
   border-radius: 3px;
   cursor: pointer;
   text-decoration: none;
@@ -266,9 +238,8 @@ body {
 .button:disabled {
   background: linear-gradient(to bottom, #ccc 0%, #999 100%);
   border-color: #999;
-  color: #666;
+  color: #333;
   cursor: not-allowed;
-  opacity: 0.6;
 }
 
 /* Loading and Error States */
@@ -281,7 +252,7 @@ body {
 
 .loading-container p {
   margin-top: 20px;
-  color: #666;
+  color: #56606a;
   line-height: 1.5;
   font-size: 16px;
 }
@@ -304,7 +275,7 @@ body {
 }
 
 .redirect-notice {
-  color: #666;
+  color: #56606a;
   font-size: 14px;
   font-style: italic;
 }
@@ -344,11 +315,12 @@ body {
   margin-bottom: 15px;
 }
 
-.music-vibe-text {
-  font-size: 18px;
-  line-height: 1.5;
-  color: #333;
-  font-weight: 800;
+.window-content .music-vibe-text {
+  font-size: 26px;
+  line-height: 1.25;
+  color: var(--ink);
+  font-weight: 700;
+  text-wrap: balance;
 }
 
 .music-lists {
@@ -406,7 +378,7 @@ body {
 
 .play-count {
   font-size: 12px;
-  color: #666;
+  color: #56606a;
   font-style: italic;
 }
 
@@ -439,19 +411,13 @@ body {
 }
 
 /* Responsive Design */
-@media (max-width: 768px) {
-  :root {
+@media (max-width: 600px) {
+  body {
     padding: 0.5rem;
   }
 
-  .window {
-    max-width: 95vw;
-    margin: 0.5rem;
-  }
-
   .window-content {
-    padding: 16px 20px 20px 20px;
-    min-height: 150px;
+    padding: 16px 20px 20px;
   }
 
   .window-content h1 {
@@ -459,208 +425,201 @@ body {
     margin-bottom: 16px;
   }
 
-  .window-content h2 {
-    font-size: 18px;
-    margin-bottom: 12px;
-  }
-
-  .window-content p {
-    font-size: 14px;
-    line-height: 1.5;
-    margin-bottom: 20px;
-  }
-
   .button {
-    padding: 10px 16px;
-    font-size: 12px;
     width: 100%;
-    text-align: center;
-  }
-
-  .window-titlebar {
-    padding: 0 8px;
-  }
-
-  .window-title {
-    font-size: 12px;
-    padding-left: 4px;
-  }
-
-  .window-control {
-    width: 20px;
-    height: 20px;
-    font-size: 10px;
-    line-height: 18px;
   }
 
   .music-lists {
     grid-template-columns: 1fr;
     gap: 16px;
   }
-
-  .top-songs-section,
-  .top-artists-section {
-    padding: 12px;
-  }
-}
-
-@media (max-width: 480px) {
-  :root {
-    padding: 0.25rem;
-  }
-
-  .window {
-    max-width: 98vw;
-    margin: 0.25rem;
-  }
-
-  .window-content {
-    padding: 12px 16px 16px 16px;
-  }
-
-  .window-content h1 {
-    font-size: 20px;
-    margin-bottom: 12px;
-  }
-
-  .window-content p {
-    font-size: 13px;
-    margin-bottom: 16px;
-  }
-
-  .button {
-    padding: 8px 12px;
-    font-size: 11px;
-  }
-
-  .window-titlebar {
-    height: 32px;
-    padding: 0 6px;
-  }
-
-  .window-title {
-    font-size: 11px;
-  }
-
-  .window-control {
-    width: 18px;
-    height: 18px;
-    font-size: 9px;
-    line-height: 16px;
-  }
 }
 
 .window-content * {
   max-width: 100%;
-  word-wrap: break-word;
   overflow-wrap: break-word;
 }
 
-/* Range picker, vibe error and history. Kept plain so the design pass can restyle them. */
+.window-content a:not(.button) {
+  color: #1f4fa8;
+}
+
+:focus-visible {
+  outline: 3px solid #ffb000;
+  outline-offset: 2px;
+}
+
+.window-content .fine-print {
+  font-size: 14px;
+  color: var(--ink-soft);
+  margin: 16px 0 0;
+}
+
+.link-button {
+  font: inherit;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #1f4fa8;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Range picker: one segmented control, like a Vista toolbar */
 .range-picker {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 0.75rem 0 1rem;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 0 0 24px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  overflow: hidden;
 }
 
 .range-option {
   font: inherit;
-  padding: 0.25rem 0.75rem;
-  border: 1px solid currentColor;
-  background: transparent;
+  font-size: 14px;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  border-left: 1px solid var(--line);
+  background: linear-gradient(to bottom, #fff 0%, #e6edf4 100%);
+  color: var(--ink);
   cursor: pointer;
 }
 
+.range-option:first-child {
+  border-left: 0;
+}
+
+.range-option:hover {
+  background: #fff;
+}
+
 .range-option.active {
-  color: inherit;
-  font-weight: bold;
-  text-decoration: underline;
-  background: transparent;
+  background: linear-gradient(to bottom, #5d92d4 0%, var(--blue) 50%, #1e4788 100%);
+  color: #fff;
+  font-weight: 600;
 }
 
-.vibe-error {
-  opacity: 0.8;
+.range-option:focus-visible {
+  outline-offset: -3px;
 }
 
+.window-content .vibe-error,
+.window-content .range-notice,
+.window-content .compare-error {
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.5;
+  padding: 12px 14px;
+  border: 1px solid #e0c36a;
+  border-radius: 4px;
+  background: #fff8e1;
+  color: #4d3f10;
+  text-wrap: pretty;
+}
+
+/* Share, compare and history follow the results, each under a rule */
+.share-card,
+.compare,
 .vibe-history {
-  margin-top: 1.5rem;
-}
-
-.vibe-history-note {
-  font-size: 0.85em;
-  opacity: 0.7;
-}
-
-.vibe-history-list {
-  list-style: none;
-  padding: 0;
-}
-
-.vibe-history-item {
-  display: grid;
-  grid-template-columns: auto auto 1fr;
-  gap: 0.75rem;
-  padding: 0.35rem 0;
-  border-bottom: 1px dashed currentColor;
-}
-
-.vibe-history-range {
-  opacity: 0.7;
-}
-
-.range-notice {
-  opacity: 0.85;
-}
-
-.compare {
-  margin-top: 1.5rem;
-}
-
-.compare-form {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.compare-input {
-  font: inherit;
-  padding: 0.35rem 0.5rem;
-  border: 1px solid currentColor;
-  background: transparent;
-  color: inherit;
-}
-
-.compare-score {
-  font-size: 1.1em;
-}
-
-.compare-error {
-  opacity: 0.8;
-}
-
-.compare-shared {
-  padding-left: 1.25rem;
-}
-
-.share-card {
-  margin-top: 1.5rem;
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
 }
 
 .share-preview {
   display: block;
   width: 100%;
-  max-width: 600px;
   height: auto;
-  border: 2px solid currentColor;
+  margin-bottom: 12px;
+  border-radius: 4px;
+  background: #0b6e4f;
 }
 
-.share-card a.button {
-  display: inline-block;
-  text-decoration: none;
+.share-card .button-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
 }
 
-.share-status {
+.window-content .share-status {
+  margin: 12px 0 0;
   word-break: break-all;
+}
+
+.compare-form {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.compare-form label {
+  grid-column: 1 / -1;
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.compare-form .button {
+  width: auto;
+}
+
+.compare-input {
+  font: inherit;
+  font-size: 16px; /* below 16px iOS zooms the page on focus */
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid #7f8c99;
+  border-radius: 3px;
+  background: #fff;
+  color: var(--ink);
+}
+
+.window-content .compare-result p {
+  margin-bottom: 8px;
+}
+
+.window-content .compare-score {
+  font-size: 18px;
+}
+
+.compare-shared {
+  margin: 0;
+  padding-left: 1.25rem;
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.vibe-history-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.vibe-history-item {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+.vibe-history-vibe {
+  flex-basis: 100%;
+  font-size: 16px;
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

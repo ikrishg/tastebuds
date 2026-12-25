@@ -39,7 +39,7 @@ export function ShareCard(props: { user: string; vibe: string; range: RangeId; s
         </button>
       </div>
       <Show when={status()}>
-        <p class="share-status">{status()}</p>
+        <p class="share-status" role="status">{status()}</p>
       </Show>
     </section>
   );

@@ -22,7 +22,7 @@ declare global {
   interface LanguageModel {
     availability(
       options?: LanguageModelCreateOptions,
-    ): Promise<"unavailable" | "downloadable" | "downloading" | "readily">;
+    ): Promise<"unavailable" | "downloadable" | "downloading" | "available">;
     create(options?: LanguageModelCreateOptions): Promise<LanguageModelSession>;
   }
 
