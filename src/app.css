@@ -505,7 +505,6 @@ body {
 .range-option.active {
   background: linear-gradient(to bottom, #5d92d4 0%, var(--blue) 50%, #1e4788 100%);
   color: #fff;
-  font-weight: 600;
 }
 
 .range-option:focus-visible {

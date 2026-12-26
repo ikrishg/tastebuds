@@ -10,6 +10,8 @@ export default function Callback() {
   const [debugInfo, setDebugInfo] = createSignal<any>(null);
   const [needsReauth, setNeedsReauth] = createSignal(false);
 
+  const [retry, setRetry] = createSignal<(() => void) | null>(null);
+
   const isReauthError = (errorCode: number): boolean => {
     return [4, 9, 14, 15].includes(errorCode);
   };
@@ -27,6 +29,15 @@ export default function Callback() {
       location.href = "/";
       return;
     }
+
+    exchange(token);
+  });
+
+  const exchange = (token: string) => {
+    setLoading(true);
+    setError(null);
+    setDebugInfo(null);
+    setRetry(null);
 
     fetch("/api/auth/session", {
       method: "POST",
@@ -94,9 +105,11 @@ export default function Callback() {
           error: fetchError.message,
           timestamp: new Date().toISOString(),
         });
+        // The token is no longer in the address, so refreshing can't repeat this. Offer it here.
+        setRetry(() => () => exchange(token));
         setLoading(false);
       });
-  });
+  };
 
   return (
     <>
@@ -122,6 +135,19 @@ export default function Callback() {
               <p class="redirect-notice">
                 Redirecting to login in a few seconds...
               </p>
+            </Show>
+
+            <Show when={!needsReauth()}>
+              <div class="button-container">
+                <Show when={retry()}>
+                  <button class="button" onClick={() => retry()?.()}>
+                    Try again
+                  </button>
+                </Show>
+                <a class="button" href="/">
+                  Back to login
+                </a>
+              </div>
             </Show>
 
             <Show when={debugInfo()}>

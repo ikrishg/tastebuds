@@ -7,7 +7,13 @@ export const formatTime = (ms: number): string => {
 };
 
 /** Older versions saved the Last.fm session key here. It never expires and nothing uses it. */
-export const dropLegacySessionKey = (): void => localStorage.removeItem("sessionKey");
+export const dropLegacySessionKey = (): void => {
+  try {
+    localStorage.removeItem("sessionKey");
+  } catch {
+    // Storage is blocked, so there is nothing saved to remove.
+  }
+};
 
 /** Forget the user and everything saved about them, then go home. */
 export const logOut = (): void => {
