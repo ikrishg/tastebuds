@@ -26,7 +26,7 @@ export default function Callback() {
     dropLegacySessionKey();
 
     if (!token) {
-      location.href = "/";
+      location.replace("/");
       return;
     }
 
@@ -144,9 +144,10 @@ export default function Callback() {
                     Try again
                   </button>
                 </Show>
-                <a class="button" href="/">
+                {/* replace: this page has no token left, so Back must not land on it */}
+                <button class="button" onClick={() => location.replace("/")}>
                   Back to login
-                </a>
+                </button>
               </div>
             </Show>
 

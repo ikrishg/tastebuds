@@ -507,6 +507,15 @@ body {
   color: #fff;
 }
 
+/* High contrast mode drops the gradients, so mark the selected range with system colours. */
+@media (forced-colors: active) {
+  .range-option.active {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}
+
 .range-option:focus-visible {
   outline-offset: -3px;
 }
