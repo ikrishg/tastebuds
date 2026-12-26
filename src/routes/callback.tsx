@@ -1,5 +1,7 @@
 import { Window } from "~/components/Window";
 import { createSignal, onMount, Show } from "solid-js";
+import { clearAllForUser } from "~/lib/storage";
+import { dropLegacySessionKey } from "~/lib/utils";
 
 export default function Callback() {
   const [loading, setLoading] = createSignal(true);
@@ -7,6 +9,8 @@ export default function Callback() {
   const [error, setError] = createSignal<string | null>(null);
   const [debugInfo, setDebugInfo] = createSignal<any>(null);
   const [needsReauth, setNeedsReauth] = createSignal(false);
+
+  const [retry, setRetry] = createSignal<(() => void) | null>(null);
 
   const isReauthError = (errorCode: number): boolean => {
     return [4, 9, 14, 15].includes(errorCode);
@@ -17,10 +21,23 @@ export default function Callback() {
 
     const token = urlParams.get("token");
 
+    // Take the token out of the address before anything can log it or pass it on as a referrer.
+    history.replaceState(null, "", location.pathname);
+    dropLegacySessionKey();
+
     if (!token) {
-      location.href = "/";
+      location.replace("/");
       return;
     }
+
+    exchange(token);
+  });
+
+  const exchange = (token: string) => {
+    setLoading(true);
+    setError(null);
+    setDebugInfo(null);
+    setRetry(null);
 
     fetch("/api/auth/session", {
       method: "POST",
@@ -49,7 +66,6 @@ export default function Callback() {
           if (isReauthError(errorCode)) {
             setError("Authentication expired. Please login again.");
             setNeedsReauth(true);
-            localStorage.removeItem("sessionKey");
             setTimeout(() => {
               location.href = "/";
             }, 3000);
@@ -65,17 +81,15 @@ export default function Callback() {
           return;
         }
 
-        if (data.session && data.session.key) {
+        if (data.name) {
           setLoading(false);
 
-          localStorage.setItem("sessionKey", data.session.key);
+          // A different person on this browser must not see the last one's vibes.
+          if (localStorage.getItem("username") !== data.name) clearAllForUser();
+          localStorage.setItem("username", data.name);
+          setUserName(data.name);
 
-          if (data.session.name) {
-            localStorage.setItem("username", data.session.name);
-            setUserName(data.session.name);
-          }
-
-          location.href = "/app";
+          location.replace("/app"); // so Back doesn't return to a used login token
         } else {
           setError("Unexpected response format from Last.fm");
           setDebugInfo({
@@ -91,9 +105,11 @@ export default function Callback() {
           error: fetchError.message,
           timestamp: new Date().toISOString(),
         });
+        // The token is no longer in the address, so refreshing can't repeat this. Offer it here.
+        setRetry(() => () => exchange(token));
         setLoading(false);
       });
-  });
+  };
 
   return (
     <>
@@ -121,6 +137,20 @@ export default function Callback() {
               </p>
             </Show>
 
+            <Show when={!needsReauth()}>
+              <div class="button-container">
+                <Show when={retry()}>
+                  <button class="button" onClick={() => retry()?.()}>
+                    Try again
+                  </button>
+                </Show>
+                {/* replace: this page has no token left, so Back must not land on it */}
+                <button class="button" onClick={() => location.replace("/")}>
+                  Back to login
+                </button>
+              </div>
+            </Show>
+
             <Show when={debugInfo()}>
               <div class="debug-info">
                 <h3>Debug Information:</h3>
@@ -134,8 +164,7 @@ export default function Callback() {
       <Show when={!loading() && !error()}>
         <Window>
           <div class="success-container">
-            <h1>✅ Welcome {userName() || ""}!</h1>
-            <p>Welcome back!</p>
+            <h1>Welcome, {userName()}!</h1>
             <p class="redirect-notice">Redirecting to your dashboard...</p>
           </div>
         </Window>

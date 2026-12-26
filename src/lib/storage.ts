@@ -89,8 +89,6 @@ export const saveAnalysis = (range: RangeId, entry: CachedAnalysis): { cached: b
   history: addHistory(range, entry),
 });
 
-export const clearAnalysis = (range: RangeId) => localStorage.removeItem(cacheKey(range));
-
 export const getHistory = (): HistoryEntry[] => {
   const list = readJSON<HistoryEntry[]>(HISTORY_KEY);
   if (!Array.isArray(list)) return [];
@@ -119,5 +117,7 @@ const addHistory = (range: RangeId, entry: CachedAnalysis): boolean => {
 };
 
 export const clearAllForUser = () => {
-  for (const k of Object.keys(localStorage)) if (k.startsWith("tb:")) localStorage.removeItem(k);
+  for (const k of Object.keys(localStorage)) {
+    if (k.startsWith("tb:") || LEGACY_KEYS.includes(k)) localStorage.removeItem(k);
+  }
 };

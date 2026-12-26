@@ -4,7 +4,7 @@ import { ShareCard } from "~/components/ShareCard";
 import { createSignal, For, onCleanup, onMount, Show } from "solid-js";
 import { requestVibe } from "~/lib/ai";
 import { fetchAllMusicData, type LastFmArtist, type LastFmTrack } from "~/lib/api";
-import { formatTime, handleAuthError, isAuthError } from "~/lib/utils";
+import { dropLegacySessionKey, formatTime, handleAuthError, isAuthError, logOut } from "~/lib/utils";
 import { DEFAULT_RANGE, isRangeId, RANGES, rangeLabel, type RangeId } from "~/lib/ranges";
 import {
   COOLDOWN_MS,
@@ -53,6 +53,7 @@ export default function App() {
   const [notice, setNotice] = createSignal<string | null>(null);
   const [loadingStatus, setLoadingStatus] = createSignal("Initializing...");
   let requestId = 0;
+  const [user, setUser] = createSignal<string | null>(null); // whose dashboard this is
   // What the user was last looking at, so a failed range switch can go back to it.
   let lastShown: Snapshot | null = null;
 
@@ -146,7 +147,7 @@ export default function App() {
         });
         return;
       }
-      if (id !== requestId) return;
+      if (id !== requestId || leaveIfUserChanged()) return;
 
       const at = Date.now();
       const saved = saveAnalysis(r, { vibe, topSongs: songs, topArtists: artists, generatedAt: at });
@@ -191,11 +192,29 @@ export default function App() {
     void generate(range());
   };
 
+  /** Another tab logged out or switched account: drop pending work and start over as whoever is signed in now. */
+  const leaveIfUserChanged = () => {
+    const now = localStorage.getItem("username");
+    if (now === user()) return false;
+    requestId++;
+    location.replace(now ? "/app" : "/");
+    return true;
+  };
+
   onMount(() => {
-    if (!localStorage.getItem("username")) {
-      location.href = "/";
+    dropLegacySessionKey();
+    setUser(localStorage.getItem("username"));
+    if (!user()) {
+      location.replace("/");
       return;
     }
+    // "storage" fires when another tab writes; "pageshow" when Back restores this page from memory.
+    window.addEventListener("storage", leaveIfUserChanged);
+    window.addEventListener("pageshow", leaveIfUserChanged);
+    onCleanup(() => {
+      window.removeEventListener("storage", leaveIfUserChanged);
+      window.removeEventListener("pageshow", leaveIfUserChanged);
+    });
     const saved = localStorage.getItem(RANGE_KEY);
     const initial = isRangeId(saved) ? saved : DEFAULT_RANGE;
     setRange(initial);
@@ -223,6 +242,17 @@ export default function App() {
     </div>
   );
 
+  const account = () => (
+    <Show when={user()}>
+      <p class="fine-print">
+        Signed in as {user()}.{" "}
+        <button class="link-button" onClick={logOut}>
+          Log out and clear saved vibes
+        </button>
+      </p>
+    </Show>
+  );
+
   return (
     <>
       <Show when={loading()}>
@@ -232,6 +262,7 @@ export default function App() {
               Loading<span class="loading-dots"></span>
             </h1>
             <p>{loadingStatus()}</p>
+            {account()}
           </div>
         </Window>
       </Show>
@@ -246,6 +277,7 @@ export default function App() {
             <button class="button" onClick={() => (location.href = "/")}>
               Restart
             </button>
+            {account()}
           </div>
         </Window>
       </Show>
@@ -262,7 +294,7 @@ export default function App() {
 
           <div class="music-analysis">
             <div class="vibe-section">
-              <h2>🎵 Your Vibe ({rangeLabel(range())})</h2>
+              <h2>🎵 Your Vibe</h2>
               <Show
                 when={!vibeError()}
                 fallback={<p class="music-vibe-text vibe-error">Couldn't generate your vibe: {vibeError()}</p>}
@@ -273,7 +305,7 @@ export default function App() {
 
             <div class="music-lists">
               <div class="top-songs-section">
-                <h2>🔥 Top Songs ({rangeLabel(range())})</h2>
+                <h2>🔥 Top Songs</h2>
                 <ol class="music-list">
                   <For each={topSongs().slice(0, 5)}>
                     {(song) => (
@@ -288,7 +320,7 @@ export default function App() {
               </div>
 
               <div class="top-artists-section">
-                <h2>🎤 Top Artists ({rangeLabel(range())})</h2>
+                <h2>🎤 Top Artists</h2>
                 <ol class="music-list">
                   <For each={topArtists().slice(0, 5)}>
                     {(artist) => (
@@ -311,7 +343,7 @@ export default function App() {
 
           <Show when={!vibeError() && musicVibe()}>
             <ShareCard
-              user={localStorage.getItem("username") || ""}
+              user={user() || ""}
               vibe={musicVibe()}
               range={range()}
               songs={topSongs().slice(0, 5).map((s) => `${s.name} by ${songArtist(s)}`)}
@@ -343,6 +375,8 @@ export default function App() {
               </ol>
             </section>
           </Show>
+
+          {account()}
         </Window>
       </Show>
     </>

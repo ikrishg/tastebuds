@@ -13,6 +13,18 @@ export const extractAnswerText = (raw: string): string =>
 const chromeLanguageModel = (): LanguageModel | undefined =>
   typeof globalThis.LanguageModel !== "undefined" ? globalThis.LanguageModel : undefined;
 
+const modelOptions = () => ({ expectedInputs: textLanguages(), expectedOutputs: textLanguages() });
+
+/** True when this device can run the model, even if it still has to download. */
+export const hasBrowserAI = async (): Promise<boolean> => {
+  try {
+    const model = chromeLanguageModel();
+    return model !== undefined && (await model.availability(modelOptions())) !== "unavailable";
+  } catch {
+    return false;
+  }
+};
+
 const timeoutMessage = (phase: "create" | "prompt", downloading: boolean): string => {
   if (phase === "create") {
     return downloading
@@ -41,14 +53,11 @@ export async function completeInBrowser(prompt: string): Promise<string> {
   const LanguageModelCtor = chromeLanguageModel();
   if (!LanguageModelCtor) {
     throw new Error(
-      "Vibes need Chrome built-in AI (Gemini Nano). Use Chrome on desktop and enable the model in chrome://on-device-internals — listening data stays on your device.",
+      "this browser has no built-in AI. Open Tastebuds in Chrome on desktop to get one. Your songs and artists work everywhere.",
     );
   }
 
-  const options = {
-    expectedInputs: textLanguages(),
-    expectedOutputs: textLanguages(),
-  };
+  const options = modelOptions();
 
   const availability = await LanguageModelCtor.availability(options);
   if (availability === "unavailable") {

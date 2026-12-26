@@ -38,9 +38,12 @@ export function ShareCard(props: { user: string; vibe: string; range: RangeId; s
           🔗 Share link
         </button>
       </div>
-      <Show when={status()}>
-        <p class="share-status">{status()}</p>
-      </Show>
+      {/* Always present, so screen readers announce the text when it changes. */}
+      <div role="status">
+        <Show when={status()}>
+          <p class="share-status">{status()}</p>
+        </Show>
+      </div>
     </section>
   );
 }

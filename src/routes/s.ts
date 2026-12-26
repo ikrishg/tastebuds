@@ -30,6 +30,7 @@ export async function GET(event: APIEvent) {
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>${e(title)}</title>
 <meta name="description" content="${e(description)}" />
+<meta name="robots" content="noindex" />
 <link rel="canonical" href="${e(pageUrl)}" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Tastebuds" />

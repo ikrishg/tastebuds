@@ -7,6 +7,7 @@ Copy `.env.example` to `.env` and set your Last.fm credentials:
 | Variable | Where | Description |
 | --- | --- | --- |
 | `LASTFM_SHARED_SECRET` | Server only | Last.fm API shared secret used to sign `auth.getSession` requests |
+| `VITE_GA_ID` | Public, optional | Google Analytics 4 measurement ID. No analytics code loads when it is empty. Read at build time |
 
 The shared secret must not use a `VITE_` or other client-exposed prefix. SolidStart loads `.env` for the server at build and runtime.
 
