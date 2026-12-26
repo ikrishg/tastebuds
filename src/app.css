@@ -514,6 +514,10 @@ body {
     background: Highlight;
     color: HighlightText;
   }
+
+  .range-option.active:focus-visible {
+    outline-color: HighlightText;
+  }
 }
 
 .range-option:focus-visible {
