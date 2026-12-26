@@ -13,8 +13,17 @@ export const extractAnswerText = (raw: string): string =>
 const chromeLanguageModel = (): LanguageModel | undefined =>
   typeof globalThis.LanguageModel !== "undefined" ? globalThis.LanguageModel : undefined;
 
-/** True when this browser ships the Prompt API at all. The model may still need downloading. */
-export const hasBrowserAI = (): boolean => chromeLanguageModel() !== undefined;
+const modelOptions = () => ({ expectedInputs: textLanguages(), expectedOutputs: textLanguages() });
+
+/** True when this device can run the model, even if it still has to download. */
+export const hasBrowserAI = async (): Promise<boolean> => {
+  try {
+    const model = chromeLanguageModel();
+    return model !== undefined && (await model.availability(modelOptions())) !== "unavailable";
+  } catch {
+    return false;
+  }
+};
 
 const timeoutMessage = (phase: "create" | "prompt", downloading: boolean): string => {
   if (phase === "create") {
@@ -48,10 +57,7 @@ export async function completeInBrowser(prompt: string): Promise<string> {
     );
   }
 
-  const options = {
-    expectedInputs: textLanguages(),
-    expectedOutputs: textLanguages(),
-  };
+  const options = modelOptions();
 
   const availability = await LanguageModelCtor.availability(options);
   if (availability === "unavailable") {

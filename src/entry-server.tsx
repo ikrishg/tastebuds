@@ -49,12 +49,7 @@ export default createHandler(() => (
           <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
           <meta name="apple-mobile-web-app-title" content="Tastebuds" />
           <script type="application/ld+json" innerHTML={JSON_LD} />
-          {gaId && (
-            <>
-              <script async src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaId)}`} />
-              <script innerHTML={gaInit(gaId)} />
-            </>
-          )}
+          {gaId && <script innerHTML={gaInit(gaId)} />}
           {assets}
         </head>
         <body>

@@ -1,6 +1,7 @@
 import { Window } from "~/components/Window";
 import { createSignal, onMount, Show } from "solid-js";
 import { clearAllForUser } from "~/lib/storage";
+import { dropLegacySessionKey } from "~/lib/utils";
 
 export default function Callback() {
   const [loading, setLoading] = createSignal(true);
@@ -17,6 +18,10 @@ export default function Callback() {
     const urlParams = new URLSearchParams(window.location.search);
 
     const token = urlParams.get("token");
+
+    // Take the token out of the address before anything can log it or pass it on as a referrer.
+    history.replaceState(null, "", location.pathname);
+    dropLegacySessionKey();
 
     if (!token) {
       location.href = "/";
@@ -68,7 +73,6 @@ export default function Callback() {
         if (data.name) {
           setLoading(false);
 
-          localStorage.removeItem("sessionKey"); // saved by older versions, never used
           // A different person on this browser must not see the last one's vibes.
           if (localStorage.getItem("username") !== data.name) clearAllForUser();
           localStorage.setItem("username", data.name);

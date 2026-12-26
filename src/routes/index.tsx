@@ -6,7 +6,7 @@ import { hasBrowserAI } from "~/lib/client-ai";
 export default function Home() {
   // Checked after mount: the server can't know what the visitor's browser supports.
   const [noAI, setNoAI] = createSignal(false);
-  onMount(() => setNoAI(!hasBrowserAI()));
+  onMount(async () => setNoAI(!(await hasBrowserAI())));
 
   return (
     <Window>

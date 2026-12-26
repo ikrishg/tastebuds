@@ -31,8 +31,16 @@ body {
   font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
 }
 
+/* The flex item: without min-width 0 one long unbroken name widens the page. */
+#app {
+  width: 100%;
+  min-width: 0;
+}
+
 .window {
   position: relative;
+  box-sizing: border-box;
+  margin: 0 auto;
   width: 100%;
   max-width: 560px;
   height: auto;
@@ -325,7 +333,7 @@ body {
 
 .music-lists {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
   margin-top: 24px;
 }
@@ -430,14 +438,14 @@ body {
   }
 
   .music-lists {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 16px;
   }
 }
 
 .window-content * {
   max-width: 100%;
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
 }
 
 .window-content a:not(.button) {
@@ -467,9 +475,11 @@ body {
 
 /* Range picker: one segmented control, like a Vista toolbar */
 .range-picker {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  display: flex;
+  flex-wrap: wrap; /* whole buttons wrap when text is enlarged */
+  gap: 1px;
   margin: 0 0 24px;
+  background: var(--line);
   border: 1px solid var(--line);
   border-radius: 4px;
   overflow: hidden;
@@ -478,17 +488,14 @@ body {
 .range-option {
   font: inherit;
   font-size: 14px;
+  flex: 1 1 auto;
+  white-space: nowrap;
   min-height: 44px;
-  padding: 0 4px;
+  padding: 0 10px;
   border: 0;
-  border-left: 1px solid var(--line);
   background: linear-gradient(to bottom, #fff 0%, #e6edf4 100%);
   color: var(--ink);
   cursor: pointer;
-}
-
-.range-option:first-child {
-  border-left: 0;
 }
 
 .range-option:hover {

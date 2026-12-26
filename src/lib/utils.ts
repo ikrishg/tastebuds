@@ -6,12 +6,15 @@ export const formatTime = (ms: number): string => {
   return `${hours}h ${minutes}m`;
 };
 
+/** Older versions saved the Last.fm session key here. It never expires and nothing uses it. */
+export const dropLegacySessionKey = (): void => localStorage.removeItem("sessionKey");
+
 /** Forget the user and everything saved about them, then go home. */
 export const logOut = (): void => {
   localStorage.removeItem("username");
-  localStorage.removeItem("sessionKey"); // saved by versions before the key stayed on the server
+  dropLegacySessionKey();
   clearAllForUser();
-  location.href = "/";
+  location.replace("/"); // so Back doesn't return to the dashboard
 };
 
 export const handleAuthError = (): void => {
