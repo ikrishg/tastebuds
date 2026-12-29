@@ -23,7 +23,7 @@ export default createHandler(() => (
             content="What does your Music activity says about you? Are you a melancholic or a partyholic? Find your music taste with Tastebuds"
           />
           <meta property="og:type" content="website" />
-          <meta property="og:url" content="https://tastebuds.krishg.com/" />
+          <meta property="og:url" content="https://ikrishg.github.io/tastebuds/" />
           <meta
             property="og:title"
             content="Find Your Music Vibe • Music Rating • Tastebuds"
@@ -34,10 +34,10 @@ export default createHandler(() => (
           />
           <meta
             property="og:image"
-            content="https://tastebuds.krishg.com/cover.png"
+            content="https://ikrishg.github.io/tastebuds/cover.png"
           />
           <meta property="twitter:card" content="summary_large_image" />
-          <meta property="twitter:url" content="https://tastebuds.krishg.com" />
+          <meta property="twitter:url" content="https://ikrishg.github.io/tastebuds/" />
           <meta
             property="twitter:title"
             content="Find Your Music Vibe • Music Rating • Tastebuds"
@@ -48,7 +48,7 @@ export default createHandler(() => (
           />
           <meta
             property="twitter:image"
-            content="https://tastebuds.krishg.com/cover.png"
+            content="https://ikrishg.github.io/tastebuds/cover.png"
           />
           <link
             rel="icon"

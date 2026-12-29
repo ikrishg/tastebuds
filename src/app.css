@@ -233,6 +233,22 @@ body {
   gap: 12px;
 }
 
+.username-label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: #34495e;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.username-input {
+  border: 1px solid #2e5bb5;
+  border-radius: 3px;
+  font: inherit;
+  padding: 10px 12px;
+}
+
 .button {
   background: linear-gradient(to bottom, #5d92d4 0%, #2e5bb5 50%, #1e4788 100%);
   border: 1px solid #2e5bb5;

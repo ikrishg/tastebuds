@@ -5,6 +5,7 @@ import { createSignal, For, onCleanup, onMount, Show } from "solid-js";
 import { requestVibe } from "~/lib/ai";
 import { fetchAllMusicData, type LastFmArtist, type LastFmTrack } from "~/lib/api";
 import { formatTime, handleAuthError, isAuthError } from "~/lib/utils";
+import { homePath } from "~/lib/paths";
 import { DEFAULT_RANGE, isRangeId, RANGES, rangeLabel, type RangeId } from "~/lib/ranges";
 import {
   COOLDOWN_MS,
@@ -193,7 +194,7 @@ export default function App() {
 
   onMount(() => {
     if (!localStorage.getItem("username")) {
-      location.href = "/";
+      location.href = homePath;
       return;
     }
     const saved = localStorage.getItem(RANGE_KEY);
@@ -243,7 +244,7 @@ export default function App() {
             <p class="error-debug">{error()}</p>
             <p>Retry or pick another time range:</p>
             {picker()}
-            <button class="button" onClick={() => (location.href = "/")}>
+            <button class="button" onClick={() => (location.href = homePath)}>
               Restart
             </button>
           </div>

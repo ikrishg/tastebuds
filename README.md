@@ -7,11 +7,11 @@
 
 ## Try it out
 
-[![Live Demo](https://github.com/user-attachments/assets/81f72eae-5057-4d60-baa9-b7d2226f0ced)](https://tastebuds.krishg.com)
+[![Live Demo](https://github.com/user-attachments/assets/81f72eae-5057-4d60-baa9-b7d2226f0ced)](https://ikrishg.github.io/tastebuds/)
 
 Here's the live demo of the app. You can try it out.
 
-**Live Demo:** [tastebuds.krishg.com](https://tastebuds.krishg.com)
+**Live Demo:** [ikrishg.github.io/tastebuds](https://ikrishg.github.io/tastebuds/)
 
 ## Technologies
 
